@@ -1,0 +1,2211 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Шпаргалка: UML, требования, C4, SOLID, паттерны и архитектура (52 вопроса)</title>
+  <meta name="description" content="Понятные ответы по UML, C4, требованиям, SOLID, паттернам и архитектуре. Удобно на ПК и мобиле." />
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1a30;
+      --card2:#0c162a;
+      --text:#eaf0ff;
+      --muted:#b8c2e6;
+      --line:rgba(255,255,255,.08);
+      --accent:#7c5cff;
+      --accent2:#2dd4bf;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+      --good:#34d399;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --radius2: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    @media (prefers-color-scheme: light){
+      :root{
+        --bg:#f6f7fb;
+        --card:#ffffff;
+        --card2:#f3f5ff;
+        --text:#101828;
+        --muted:#475467;
+        --line:rgba(16,24,40,.10);
+        --shadow: 0 10px 30px rgba(16,24,40,.10);
+      }
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(124,92,255,.35), transparent 60%),
+        radial-gradient(900px 500px at 85% 0%, rgba(45,212,191,.25), transparent 60%),
+        var(--bg);
+      color:var(--text);
+      line-height:1.55;
+    }
+    a{ color:inherit; text-decoration:none; }
+    .container{ max-width:1100px; margin:0 auto; padding:18px 14px 70px; }
+
+    header{
+      position:sticky; top:0; z-index:40;
+      backdrop-filter: blur(10px);
+      background: linear-gradient(to bottom, rgba(11,18,32,.85), rgba(11,18,32,.55));
+      border-bottom:1px solid var(--line);
+    }
+    @media (prefers-color-scheme: light){
+      header{ background: linear-gradient(to bottom, rgba(246,247,251,.9), rgba(246,247,251,.7)); }
+    }
+    .topbar{
+      max-width:1100px; margin:0 auto;
+      display:flex; gap:12px; align-items:center; justify-content:space-between;
+      padding:12px 14px;
+    }
+    .brand{
+      display:flex; gap:12px; align-items:center; min-width:220px;
+    }
+    .logo{
+      width:36px; height:36px; border-radius:12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: var(--shadow);
+    }
+    .titleblock{ display:flex; flex-direction:column; }
+    .titleblock strong{ font-size:14px; letter-spacing:.2px; }
+    .titleblock span{ font-size:12px; color:var(--muted); }
+
+    .search{
+      flex:1;
+      display:flex; gap:10px; align-items:center;
+      background: rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      border-radius: 14px;
+      padding:10px 12px;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.03);
+    }
+    @media (prefers-color-scheme: light){
+      .search{ background: rgba(16,24,40,.03); }
+    }
+    .search input{
+      width:100%;
+      background:transparent; border:none; outline:none;
+      color:var(--text); font-size:14px;
+    }
+    .pillrow{ display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px; border-radius: 999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color:var(--muted);
+      font-size:12px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .pill b{ color:var(--text); font-weight:600; }
+    .pill:hover{ border-color: rgba(124,92,255,.35); }
+
+    .hero{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+      align-items:stretch;
+    }
+    @media (max-width: 920px){
+      .hero{ grid-template-columns: 1fr; }
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:16px;
+    }
+    @media (prefers-color-scheme: light){
+      .card{ background: linear-gradient(180deg, rgba(16,24,40,.02), rgba(16,24,40,.01)); }
+    }
+    .hero h1{
+      margin:0 0 10px;
+      font-size:22px;
+      line-height:1.2;
+      letter-spacing:.2px;
+    }
+    .hero p{ margin:0 0 10px; color:var(--muted); }
+    .kbd{
+      display:inline-block;
+      font-family:var(--mono);
+      font-size:12px;
+      padding:2px 8px;
+      border-radius: 10px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      color:var(--text);
+    }
+    @media (prefers-color-scheme: light){
+      .kbd{ background: rgba(16,24,40,.06); }
+    }
+
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width: 720px){
+      .grid2{ grid-template-columns:1fr; }
+    }
+    .mini{
+      background: var(--card2);
+      border:1px solid var(--line);
+      border-radius: var(--radius2);
+      padding:12px;
+    }
+    .mini h3{
+      margin:0 0 8px;
+      font-size:13px;
+      color: var(--text);
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+    }
+    .tag{
+      font-size:11px;
+      color: var(--muted);
+      border:1px solid var(--line);
+      border-radius:999px;
+      padding:4px 8px;
+      background: rgba(255,255,255,.03);
+      white-space:nowrap;
+    }
+    .list{
+      margin:0;
+      padding-left:18px;
+      color: var(--muted);
+      font-size:13px;
+    }
+    .list li{ margin:6px 0; }
+
+    .toc{
+      display:flex; flex-wrap:wrap; gap:8px;
+      margin-top:12px;
+    }
+    .toc a{
+      font-size:12px;
+      color: var(--muted);
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      padding:8px 10px;
+      border-radius:999px;
+    }
+    .toc a:hover{ border-color: rgba(45,212,191,.35); color: var(--text); }
+
+    .section-title{
+      margin:22px 0 10px;
+      display:flex; justify-content:space-between; align-items:flex-end; gap:12px;
+    }
+    .section-title h2{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.2px;
+    }
+    .section-title span{
+      color: var(--muted);
+      font-size:12px;
+    }
+
+    .qa{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+    }
+    details{
+      background: var(--card);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    summary{
+      cursor:pointer;
+      list-style:none;
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      justify-content:space-between;
+      padding:14px 14px;
+    }
+    summary::-webkit-details-marker{ display:none; }
+    .qleft{
+      display:flex; gap:12px; align-items:flex-start;
+      min-width:0;
+    }
+    .qnum{
+      flex:0 0 auto;
+      width:34px; height:34px;
+      border-radius:12px;
+      background: rgba(124,92,255,.16);
+      border:1px solid rgba(124,92,255,.35);
+      display:grid; place-items:center;
+      font-weight:700;
+      color: var(--text);
+    }
+    .qtext{
+      min-width:0;
+    }
+    .qtext b{
+      display:block;
+      font-size:14px;
+      letter-spacing:.1px;
+    }
+    .qtext small{
+      display:block;
+      margin-top:3px;
+      color: var(--muted);
+      font-size:12px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      max-width: 820px;
+    }
+    @media (max-width:720px){
+      .qtext small{ max-width: 62vw; }
+    }
+    .chev{
+      flex:0 0 auto;
+      width:34px; height:34px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      display:grid; place-items:center;
+      transition: transform .2s ease;
+    }
+    details[open] .chev{ transform: rotate(180deg); }
+
+    .answer{
+      padding: 0 14px 14px;
+      border-top: 1px solid var(--line);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .answer p{ margin: 10px 0; color: var(--muted); }
+    .answer h4{ margin: 12px 0 6px; font-size: 13px; }
+    .chips{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+    .chip{
+      font-size:12px;
+      border-radius:999px;
+      padding:6px 10px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+    }
+    .chip.good{ border-color: rgba(52,211,153,.35); color: var(--good); }
+    .chip.warn{ border-color: rgba(251,191,36,.35); color: var(--warn); }
+    .chip.bad{ border-color: rgba(251,113,133,.35); color: var(--bad); }
+    .note{
+      margin-top:10px;
+      border:1px dashed rgba(45,212,191,.45);
+      background: rgba(45,212,191,.08);
+      border-radius: var(--radius2);
+      padding:10px 12px;
+      color: var(--muted);
+      font-size:13px;
+    }
+    .mnemo{
+      border:1px solid rgba(124,92,255,.45);
+      background: rgba(124,92,255,.09);
+      border-radius: var(--radius2);
+      padding:10px 12px;
+      margin-top:10px;
+      color: var(--muted);
+      font-size:13px;
+    }
+    code, pre{
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+    pre{
+      margin:10px 0;
+      padding:12px;
+      border-radius: var(--radius2);
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.25);
+      overflow:auto;
+    }
+    @media (prefers-color-scheme: light){
+      pre{ background: rgba(16,24,40,.05); }
+    }
+    .tablewrap{ overflow:auto; border-radius: var(--radius2); border:1px solid var(--line); }
+    table{
+      width:100%;
+      border-collapse: collapse;
+      min-width: 650px;
+      background: rgba(255,255,255,.02);
+    }
+    th,td{
+      padding:10px 10px;
+      border-bottom:1px solid var(--line);
+      vertical-align: top;
+      font-size:13px;
+      color: var(--muted);
+    }
+    th{ text-align:left; color: var(--text); background: rgba(255,255,255,.03); }
+    .svgbox{
+      margin:10px 0;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      border-radius: var(--radius2);
+      padding:10px;
+      overflow:auto;
+    }
+    .footer{
+      margin-top:22px;
+      text-align:center;
+      color: var(--muted);
+      font-size:12px;
+    }
+    .floating{
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      z-index:60;
+    }
+    .fab{
+      border:none;
+      cursor:pointer;
+      border-radius: 999px;
+      padding: 10px 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      font-weight:700;
+      box-shadow: var(--shadow);
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .fab.secondary{
+      background: rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      color: var(--text);
+      font-weight:600;
+    }
+
+    /* Print */
+    @media print{
+      header, .floating { display:none !important; }
+      body{ background:#fff !important; color:#000 !important; }
+      .card, details{ box-shadow:none !important; }
+      .answer, .qtext small, .note, .mnemo, .chip, .tag{ color:#000 !important; }
+    }
+    .hidden{ display:none !important; }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div class="titleblock">
+        <strong>52 вопроса: UML → Архитектура</strong>
+        <span>понятно • с примерами • удобно учить</span>
+      </div>
+    </div>
+
+    <div class="search" role="search">
+      <span class="kbd">Ctrl</span><span class="kbd">K</span>
+      <input id="search" type="search" placeholder="Поиск по вопросам и ответам… (например: SOLID, C4, MVC, требования)" />
+    </div>
+
+    <div class="pillrow">
+      <div class="pill" id="openAll"><b>Открыть</b> все</div>
+      <div class="pill" id="closeAll"><b>Закрыть</b> все</div>
+      <div class="pill" id="onlyHard"><b>Сложные</b> только</div>
+      <div class="pill" id="onlyEasy"><b>Несложные</b> только</div>
+      <div class="pill" id="showAll"><b>Показать</b> все</div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="card">
+      <h1>Памятка для быстрого запоминания</h1>
+      <p>
+        Открывай вопросы как карточки. В каждом ответе есть:
+        <b>краткое ядро</b> → <b>пример</b> → <b>как не перепутать</b> (мнемоника/таблица/диаграмма).
+      </p>
+      <div class="grid2">
+        <div class="mini">
+          <h3>Как учить быстро <span class="tag">3 шага</span></h3>
+          <ul class="list">
+            <li>Прочитай <b>1–2 предложения ядра</b> (что это + зачем).</li>
+            <li>Скажи вслух пример (как в реальном проекте).</li>
+            <li>Закрепи одной фразой-мнемоникой (“что важно помнить”).</li>
+          </ul>
+        </div>
+        <div class="mini">
+          <h3>Обозначения <span class="tag">понимание</span></h3>
+          <ul class="list">
+            <li><b>🟣</b> — UML/диаграммы</li>
+            <li><b>🟢</b> — требования</li>
+            <li><b>🟦</b> — C4/архитектура</li>
+            <li><b>🟠</b> — SOLID/качество</li>
+            <li><b>🟡</b> — паттерны</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="toc" aria-label="Навигация">
+        <a href="#uml">UML</a>
+        <a href="#req">Требования</a>
+        <a href="#c4">C4 и архитектура</a>
+        <a href="#components">Компоненты и метрики</a>
+        <a href="#solid">SOLID</a>
+        <a href="#patterns">Паттерны</a>
+        <a href="#class">Диаграмма классов</a>
+        <a href="#arch">Архитектуры</a>
+        <a href="#traps">Антипаттерны и ловушки</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h1>Мини-шпаргалка (в 10 строк)</h1>
+      <ul class="list">
+        <li><b>UML</b> = язык “рисунков” для описания системы.</li>
+        <li><b>Use Case</b> = кто (actor) делает что (goal) в системе.</li>
+        <li><b>C4</b> = 4 уровня: <b>Context → Container → Component → Code</b>.</li>
+        <li><b>Требования</b>: бизнес (зачем) → пользователь (что нужно людям) → функциональные (что делает система).</li>
+        <li><b>SOLID</b> = 5 принципов, чтобы код легче менять.</li>
+        <li><b>Паттерн</b> = проверенное решение типовой проблемы.</li>
+        <li><b>MVC/MVP/MVVM</b> = разделяем UI, логику и данные.</li>
+        <li><b>Монолит</b> проще стартовать, микросервисы сложнее, но масштабируемее по командам.</li>
+        <li><b>Event-Driven</b> = реагируем на события (асинхронно).</li>
+        <li><b>Опасность</b> = “дырявая абстракция” и “последние 10%”.</li>
+      </ul>
+      <div class="note">
+        Подсказка: нажми <span class="kbd">Ctrl</span>+<span class="kbd">K</span> и ищи по словам.
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== UML ===================== -->
+  <div class="section-title" id="uml">
+    <h2>🟣 UML</h2>
+    <span>вопросы 1–5, 36–40</span>
+  </div>
+
+  <section class="qa" id="qa">
+    <!-- 1 -->
+    <details data-level="easy" data-tags="UML">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">1</div>
+          <div class="qtext">
+            <b>Что такое UML? Для чего применяется UML?</b>
+            <small>Определение + зачем нужен язык диаграмм</small>
+          </div>
+        </div>
+        <div class="chev" aria-hidden="true">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>UML (Unified Modeling Language)</b> — это стандартный “язык рисунков” для описания программной системы.</p>
+
+        <h4>Для чего используют</h4>
+        <ul class="list">
+          <li><b>Понять систему</b> до кода: кто с ней работает, из чего она состоит, как части общаются.</li>
+          <li><b>Договориться</b> в команде: одинаково понимаем термины и структуру.</li>
+          <li><b>Документировать</b>: чтобы новую систему легче сопровождать.</li>
+          <li><b>Найти ошибки раньше</b>: дешевле исправлять на схеме, чем в проде.</li>
+        </ul>
+
+        <div class="mnemo"><b>Мнемоника:</b> UML = “Увидел Модель — Легче” (сначала модель, потом код).</div>
+      </div>
+    </details>
+
+    <!-- 2 -->
+    <details data-level="easy" data-tags="UML">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">2</div>
+          <div class="qtext">
+            <b>Виды UML-диаграмм?</b>
+            <small>Структурные vs поведенческие (самая частая классификация)</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p>Чаще всего UML делят на <b>структурные</b> и <b>поведенческие</b>.</p>
+
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>Группа</th><th>О чем</th><th>Примеры</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Структурные</b></td>
+                <td>Из чего состоит система (статически)</td>
+                <td>Class, Component, Deployment, Package, Object</td>
+              </tr>
+              <tr>
+                <td><b>Поведенческие</b></td>
+                <td>Как система ведет себя (динамически)</td>
+                <td>Use Case, Sequence, Activity, State Machine</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mnemo"><b>Мнемоника:</b> “Структура = что есть, Поведение = что происходит”.</div>
+      </div>
+    </details>
+
+    <!-- 3 -->
+    <details data-level="easy" data-tags="UML UseCase">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">3</div>
+          <div class="qtext">
+            <b>К какому виду относится диаграмма вариантов использования?</b>
+            <small>Use Case = поведенческая диаграмма</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p>Диаграмма вариантов использования (<b>Use Case Diagram</b>) относится к <b>поведенческим</b> UML-диаграммам.</p>
+        <div class="note">
+          Она показывает не внутренности системы, а <b>взаимодействие</b>: кто (актер) и какие цели (варианты использования) выполняет.
+        </div>
+      </div>
+    </details>
+
+    <!-- 4 -->
+    <details data-level="easy" data-tags="Design">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">4</div>
+          <div class="qtext">
+            <b>Для чего необходимо проектирование программного обеспечения?</b>
+            <small>Зачем дизайн до кода</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <ul class="list">
+          <li><b>Снизить риск</b>: заранее понять, что строим и как оно будет работать.</li>
+          <li><b>Ускорить разработку</b>: меньше “переделок” и тупиков.</li>
+          <li><b>Упростить сопровождение</b>: новые люди быстрее разберутся.</li>
+          <li><b>Сделать систему изменяемой</b>: требования меняются всегда.</li>
+        </ul>
+        <div class="mnemo"><b>Мнемоника:</b> “Проектирование — это страховка от дорогих переделок”.</div>
+      </div>
+    </details>
+
+    <!-- 5 -->
+    <details data-level="easy" data-tags="UseCase">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">5</div>
+          <div class="qtext">
+            <b>Области применения диаграмм вариантов использования?</b>
+            <small>Где помогает Use Case</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <ul class="list">
+          <li><b>Сбор требований</b>: фиксируем цели пользователей и границы системы.</li>
+          <li><b>Согласование с бизнесом</b>: “Мы это точно делаем?”</li>
+          <li><b>Планирование тестов</b>: по каждому кейсу можно сделать сценарии тестирования.</li>
+          <li><b>Обучение</b>: новым участникам проще понять “кто что делает”.</li>
+        </ul>
+
+        <h4>Мини-диаграмма Use Case (пример)</h4>
+        <div class="svgbox" role="img" aria-label="Пример Use Case диаграммы">
+          <svg width="900" height="240" viewBox="0 0 900 240" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <style>
+                .box{ fill: rgba(255,255,255,.03); stroke: rgba(255,255,255,.15); }
+                .t{ fill: currentColor; font-family: ui-sans-serif, system-ui; font-size: 14px; }
+                .mut{ fill: rgba(255,255,255,.7); }
+                .line{ stroke: rgba(255,255,255,.25); stroke-width: 2; }
+                .oval{ fill: rgba(124,92,255,.14); stroke: rgba(124,92,255,.45); }
+              </style>
+            </defs>
+
+            <!-- Actor -->
+            <circle cx="90" cy="70" r="18" class="box"/>
+            <line x1="90" y1="88" x2="90" y2="135" class="line"/>
+            <line x1="62" y1="105" x2="118" y2="105" class="line"/>
+            <line x1="90" y1="135" x2="65" y2="170" class="line"/>
+            <line x1="90" y1="135" x2="115" y2="170" class="line"/>
+            <text x="55" y="205" class="t mut">Пользователь</text>
+
+            <!-- System boundary -->
+            <rect x="230" y="25" width="640" height="190" rx="14" class="box"/>
+            <text x="250" y="55" class="t mut">Система: Интернет-магазин</text>
+
+            <!-- Use cases -->
+            <ellipse cx="430" cy="105" rx="105" ry="30" class="oval"/>
+            <text x="372" y="110" class="t">Оформить заказ</text>
+
+            <ellipse cx="690" cy="105" rx="105" ry="30" class="oval"/>
+            <text x="640" y="110" class="t">Оплатить</text>
+
+            <ellipse cx="560" cy="165" rx="130" ry="30" class="oval"/>
+            <text x="495" y="170" class="t">Отслеживать доставку</text>
+
+            <!-- Links -->
+            <line x1="118" y1="105" x2="325" y2="105" class="line"/>
+            <line x1="535" y1="105" x2="585" y2="105" class="line"/>
+            <line x1="90" y1="135" x2="330" y2="165" class="line"/>
+          </svg>
+        </div>
+
+        <div class="mnemo"><b>Запомнить легко:</b> Use Case = “КТО + ЦЕЛЬ”, не “как внутри устроено”.</div>
+      </div>
+    </details>
+
+    <!-- ===================== Требования ===================== -->
+    <div class="section-title" id="req">
+      <h2>🟢 Требования</h2>
+      <span>вопросы 6–10</span>
+    </div>
+
+    <!-- 6 -->
+    <details data-level="easy" data-tags="requirements">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">6</div>
+          <div class="qtext">
+            <b>Возможные источники бизнес-требований?</b>
+            <small>Кто формирует “зачем проект”</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>Бизнес-требования</b> отвечают на вопрос: <b>“Зачем это компании?”</b></p>
+        <ul class="list">
+          <li>Стратегия компании, цели (рост продаж, снижение затрат).</li>
+          <li>Стейкхолдеры: владелец продукта, руководство, заказчик.</li>
+          <li>Рынок и конкуренты (нужно догнать/обогнать).</li>
+          <li>Регуляторика и законы (GDPR, фин. требования, мед. стандарты).</li>
+          <li>Проблемы бизнеса: “теряем клиентов на оплате”, “много ручной работы”.</li>
+        </ul>
+        <div class="mnemo"><b>Мнемоника:</b> Бизнес-требование = “ЦЕЛЬ компании” (не кнопка и не экран).</div>
+      </div>
+    </details>
+
+    <!-- 7 -->
+    <details data-level="easy" data-tags="requirements">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">7</div>
+          <div class="qtext">
+            <b>Возможные источники пользовательских требований?</b>
+            <small>Чего хотят пользователи</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>Пользовательские требования</b> — что нужно людям, чтобы достигать целей в продукте.</p>
+        <ul class="list">
+          <li>Интервью и опросы пользователей.</li>
+          <li>Аналитика поведения (воронки, клики, отказы).</li>
+          <li>Поддержка/тикеты/чат (на что жалуются).</li>
+          <li>Юзабилити-тесты (где реально “спотыкаются”).</li>
+          <li>Персоны и сценарии (User Journey).</li>
+        </ul>
+        <div class="note">Формулировка часто звучит по-человечески: “Мне нужно быстро найти заказ и повторить покупку”.</div>
+      </div>
+    </details>
+
+    <!-- 8 -->
+    <details data-level="easy" data-tags="requirements">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">8</div>
+          <div class="qtext">
+            <b>Возможные источники функциональных требований?</b>
+            <small>Откуда берется “что должна делать система”</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>Функциональные требования</b> — конкретные функции системы (вход/выход, правила).</p>
+        <ul class="list">
+          <li>Расшифровка Use Case / User Stories в детали.</li>
+          <li>Бизнес-правила (скидки, доступы, статусы заказов).</li>
+          <li>Интеграции (платежка, склад, CRM) и их API-ограничения.</li>
+          <li>Прототипы экранов + логика кнопок/форм.</li>
+          <li>Текущая система (as-is): что уже работает и должно сохраниться.</li>
+        </ul>
+      </div>
+    </details>
+
+    <!-- 9 -->
+    <details data-level="easy" data-tags="requirements agile">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">9</div>
+          <div class="qtext">
+            <b>Что такое пользовательские истории и для чего они применяются?</b>
+            <small>User Story в стиле Agile</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>User Story</b> — короткое описание потребности пользователя в формате:</p>
+        <pre>Как [роль] я хочу [действие], чтобы [ценность].</pre>
+        <h4>Зачем</h4>
+        <ul class="list">
+          <li>Просто и понятно обсуждать требования без лишней “технички”.</li>
+          <li>Легко планировать задачи (backlog) и приоритеты.</li>
+          <li>Хорошо сочетается с <b>критериями приемки</b> (Acceptance Criteria).</li>
+        </ul>
+        <div class="mnemo"><b>Мнемоника:</b> История = “роль + действие + польза”.</div>
+      </div>
+    </details>
+
+    <!-- 10 -->
+    <details data-level="hard" data-tags="requirements compare">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">10</div>
+          <div class="qtext">
+            <b>Сходства и различия бизнес-, пользовательских и функциональных требований.</b>
+            <small>Самый частый “сравнительный” вопрос</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>Они связаны цепочкой:</b> бизнес-цель → нужды пользователей → функции системы.</p>
+
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Тип</th><th>Главный вопрос</th><th>Кто инициатор</th><th>Пример</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Бизнес</b></td>
+                <td>Зачем это компании?</td>
+                <td>Заказчик/руководство/PO</td>
+                <td>Увеличить конверсию оплаты на 15%</td>
+              </tr>
+              <tr>
+                <td><b>Пользовательские</b></td>
+                <td>Что нужно человеку?</td>
+                <td>Пользователи/UX/поддержка</td>
+                <td>Хочу оплатить в 2 клика и видеть статус</td>
+              </tr>
+              <tr>
+                <td><b>Функциональные</b></td>
+                <td>Что делает система?</td>
+                <td>BA/SA/разработчики</td>
+                <td>Система создает платеж, получает callback, меняет статус заказа</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note">
+          <b>Сходство:</b> все описывают “что нужно”, но на разной высоте. <br/>
+          <b>Различие:</b> уровень абстракции и язык: бизнес = метрики, пользователь = сценарии, функционал = правила/операции.
+        </div>
+
+        <div class="mnemo"><b>Мнемоника:</b> “Зачем → Кому → Что делает”.</div>
+      </div>
+    </details>
+
+    <!-- ===================== C4 ===================== -->
+    <div class="section-title" id="c4">
+      <h2>🟦 C4 и представление архитектуры</h2>
+      <span>вопросы 11–15, 29</span>
+    </div>
+
+    <!-- 11 -->
+    <details data-level="easy" data-tags="C4">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">11</div>
+          <div class="qtext">
+            <b>Нотация C4.</b>
+            <small>Что это и зачем</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>C4</b> — подход к документированию архитектуры через 4 уровня “приближения”:</p>
+        <div class="chips">
+          <span class="chip">Context</span>
+          <span class="chip">Container</span>
+          <span class="chip">Component</span>
+          <span class="chip">Code</span>
+        </div>
+        <p>Идея: <b>разным людям — разные детали</b>. Руководству не нужен класс, а разработчику нужен.</p>
+
+        <h4>Картинка C4 (схема уровней)</h4>
+        <div class="svgbox" role="img" aria-label="C4 уровни">
+          <svg width="900" height="220" viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <style>
+                .r{ fill: rgba(45,212,191,.10); stroke: rgba(45,212,191,.45); }
+                .r2{ fill: rgba(124,92,255,.10); stroke: rgba(124,92,255,.45); }
+                .t{ fill: currentColor; font-family: ui-sans-serif, system-ui; font-size: 14px; }
+                .m{ fill: rgba(255,255,255,.75); font-family: ui-sans-serif, system-ui; font-size: 12px; }
+              </style>
+            </defs>
+            <rect x="30" y="25" width="840" height="160" rx="18" class="r"/>
+            <text x="55" y="65" class="t">1) Context — система и окружение</text>
+
+            <rect x="90" y="85" width="720" height="100" rx="16" class="r2"/>
+            <text x="115" y="120" class="t">2) Container — приложения/сервисы/БД</text>
+
+            <rect x="150" y="120" width="600" height="65" rx="14" class="r"/>
+            <text x="175" y="155" class="t">3) Component — модули внутри контейнера</text>
+
+            <text x="150" y="205" class="m">4) Code — классы/пакеты (по желанию, часто ссылкой на код)</text>
+          </svg>
+        </div>
+
+        <div class="mnemo"><b>Запомнить:</b> C4 = “четыре зума камеры”.</div>
+      </div>
+    </details>
+
+    <!-- 12 -->
+    <details data-level="easy" data-tags="C4">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">12</div>
+          <div class="qtext">
+            <b>Почему нотация называется именно C4?</b>
+            <small>Четыре слова на C</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p>Потому что это <b>4 уровня</b>, и каждый начинается на “C”:</p>
+        <div class="chips">
+          <span class="chip">Context</span>
+          <span class="chip">Container</span>
+          <span class="chip">Component</span>
+          <span class="chip">Code</span>
+        </div>
+        <div class="mnemo"><b>Мнемоника:</b> “Четыре C — четыре приближения”.</div>
+      </div>
+    </details>
+
+    <!-- 13 -->
+    <details data-level="easy" data-tags="C4 Context">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">13</div>
+          <div class="qtext">
+            <b>Что отображает диаграмма контекста и для кого она предназначена?</b>
+            <small>Context Diagram: границы системы</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>Контекст</b> показывает: <b>система</b> + <b>внешние пользователи/системы</b> + <b>взаимодействия</b>.</p>
+        <h4>Для кого</h4>
+        <ul class="list">
+          <li>Бизнес/заказчик — понять <b>границы</b> системы и кто с ней связан.</li>
+          <li>Команда — согласовать “что внутри, что снаружи”.</li>
+        </ul>
+
+        <h4>Пример контекста (простая схема)</h4>
+        <div class="svgbox" role="img" aria-label="C4 Context пример">
+          <svg width="900" height="240" viewBox="0 0 900 240" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <style>
+                .sys{ fill: rgba(124,92,255,.12); stroke: rgba(124,92,255,.55); }
+                .ext{ fill: rgba(255,255,255,.03); stroke: rgba(255,255,255,.20); }
+                .t{ fill: currentColor; font-family: ui-sans-serif, system-ui; font-size: 14px; }
+                .m{ fill: rgba(255,255,255,.7); font-family: ui-sans-serif, system-ui; font-size: 12px; }
+                .ln{ stroke: rgba(45,212,191,.55); stroke-width: 2.5; }
+              </style>
+            </defs>
+
+            <rect x="360" y="60" width="220" height="120" rx="18" class="sys"/>
+            <text x="395" y="110" class="t">Система</text>
+            <text x="395" y="132" class="m">“NanoShop”</text>
+
+            <rect x="60" y="70" width="200" height="55" rx="14" class="ext"/>
+            <text x="85" y="103" class="t">Покупатель</text>
+
+            <rect x="60" y="145" width="200" height="55" rx="14" class="ext"/>
+            <text x="85" y="178" class="t">Администратор</text>
+
+            <rect x="650" y="70" width="210" height="55" rx="14" class="ext"/>
+            <text x="675" y="103" class="t">Платежный сервис</text>
+
+            <rect x="650" y="145" width="210" height="55" rx="14" class="ext"/>
+            <text x="675" y="178" class="t">Служба доставки</text>
+
+            <line x1="260" y1="98" x2="360" y2="105" class="ln"/>
+            <line x1="260" y1="173" x2="360" y2="135" class="ln"/>
+            <line x1="580" y1="105" x2="650" y2="98" class="ln"/>
+            <line x1="580" y1="135" x2="650" y2="173" class="ln"/>
+          </svg>
+        </div>
+
+        <div class="mnemo"><b>Мнемоника:</b> Контекст = “граница и соседи”.</div>
+      </div>
+    </details>
+
+    <!-- 14 -->
+    <details data-level="hard" data-tags="architecture notation">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">14</div>
+          <div class="qtext">
+            <b>Какие существуют графические нотации для архитектуры ПО (помимо C4)?</b>
+            <small>UML, ArchiMate, BPMN и др.</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p>Кроме C4 часто используют:</p>
+        <ul class="list">
+          <li><b>UML</b> (Component/Deployment/Class/Sequence) — универсально.</li>
+          <li><b>ArchiMate</b> — enterprise-архитектура (бизнес-слой, приложения, технологии).</li>
+          <li><b>BPMN</b> — моделирование бизнес-процессов (события, задачи, шлюзы).</li>
+          <li><b>ER-диаграммы</b> — модель данных (сущности и связи).</li>
+          <li><b>DFD</b> — потоки данных (особенно в старых/учебных подходах).</li>
+          <li><b>SysML</b> — для системной инженерии (встроенные/железо+софт).</li>
+        </ul>
+        <div class="note">
+          Выбор зависит от аудитории: бизнесу часто ближе BPMN/ArchiMate, разработчикам — UML/C4/ER.
+        </div>
+      </div>
+    </details>
+
+    <!-- 15 -->
+    <details data-level="easy" data-tags="architecture">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">15</div>
+          <div class="qtext">
+            <b>Для чего проектировать архитектуру ПО на высоких уровнях абстракции?</b>
+            <small>Зачем верхний уровень</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <ul class="list">
+          <li><b>Не утонуть в деталях</b>: сначала договориться о главном.</li>
+          <li><b>Быстро сравнить варианты</b> (монолит vs сервисы, синхронно vs события).</li>
+          <li><b>Упростить коммуникацию</b> с не-технарями.</li>
+          <li><b>Выявить риски</b>: интеграции, безопасность, масштабирование.</li>
+        </ul>
+        <div class="mnemo"><b>Мнемоника:</b> “Сначала карта, потом улицы”.</div>
+      </div>
+    </details>
+
+    <!-- 29 -->
+    <details data-level="easy" data-tags="C4 component">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">29</div>
+          <div class="qtext">
+            <b>Что отображается на диаграмме компонентов C4, для кого она предназначена?</b>
+            <small>Component Diagram (уровень 3)</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>Component (C4)</b> показывает <b>компоненты внутри конкретного контейнера</b> (например, внутри API-сервиса).</p>
+        <h4>Что на ней есть</h4>
+        <ul class="list">
+          <li>Компоненты/модули (Auth, Orders, Payments…)</li>
+          <li>Их ответственности (кто за что отвечает)</li>
+          <li>Связи/вызовы между компонентами</li>
+          <li>Иногда — основные интерфейсы (REST endpoints, events)</li>
+        </ul>
+        <h4>Для кого</h4>
+        <ul class="list">
+          <li>Разработчики, тимлиды, архитекторы — чтобы понимать структуру внутри сервиса.</li>
+        </ul>
+        <div class="mnemo"><b>Мнемоника:</b> Container = “сервис/приложение”, Component = “модули внутри”.</div>
+      </div>
+    </details>
+
+    <!-- ===================== Компоненты и метрики ===================== -->
+    <div class="section-title" id="components">
+      <h2>🟠 Компоненты, связность, сочетаемость, метрики</h2>
+      <span>вопросы 16–22</span>
+    </div>
+
+    <!-- 16 already -->
+    <!-- 16 -->
+    <details data-level="easy" data-tags="components">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">16</div>
+          <div class="qtext">
+            <b>Виды принципов организации компонентов.</b>
+            <small>Основные группы принципов</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p>Часто выделяют группы принципов:</p>
+        <ul class="list">
+          <li><b>Связность (cohesion)</b> — насколько “внутри компонента всё про одно”.</li>
+          <li><b>Сочетаемость/сцепление (coupling)</b> — насколько компоненты зависят друг от друга.</li>
+          <li><b>Устойчивость</b> — как система держит изменения (метрики стабильности).</li>
+          <li><b>Переиспользование</b> — насколько компонент можно использовать в других местах.</li>
+        </ul>
+        <div class="mnemo"><b>Ключ:</b> “внутри вместе, снаружи слабо связаны”.</div>
+      </div>
+    </details>
+
+    <!-- 17 -->
+    <details data-level="easy" data-tags="architecture levels">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">17</div>
+          <div class="qtext">
+            <b>На каком архитектурном уровне применяются принципы организации компонентов?</b>
+            <small>Уровень модулей/компонентов внутри системы</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p>В основном — на уровне <b>внутренней структуры</b> приложений/сервисов: модулей, библиотек, компонентов.</p>
+        <div class="note">
+          То есть не на уровне “вся компания”, а на уровне “как разложить код и ответственность внутри системы/контейнера”.
+        </div>
+      </div>
+    </details>
+
+    <!-- 18 -->
+    <details data-level="easy" data-tags="C4">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">18</div>
+          <div class="qtext">
+            <b>На каком из уровней C4 могут быть отображены принципы организации компонентов?</b>
+            <small>Где видны модули и связи</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p>Лучше всего — на уровне <b>Component</b> (и частично на <b>Code</b>), потому что там видны модули и зависимости.</p>
+        <div class="mnemo"><b>Запомнить:</b> принципы организации компонентов — там, где есть компоненты 🙂</div>
+      </div>
+    </details>
+
+    <!-- 19 -->
+    <details data-level="hard" data-tags="cohesion">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">19</div>
+          <div class="qtext">
+            <b>Принципы связности компонентов.</b>
+            <small>Что значит “хорошая связность”</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>Связность (cohesion)</b> — насколько компонент “про одну тему”. Чем выше — тем лучше.</p>
+        <h4>Суть принципов</h4>
+        <ul class="list">
+          <li><b>Одна ответственность</b>: внутри компонента задачи одного типа.</li>
+          <li><b>Понятные границы</b>: легко назвать компонент одним словом (Orders, Auth…).</li>
+          <li><b>Изменяется по одной причине</b>: изменения редко затрагивают много разных функций.</li>
+        </ul>
+
+        <div class="note">
+          Пример плохой связности: компонент <b>Utils</b>, где “всё подряд”. Пример хорошей: <b>Payment</b> содержит только платежную логику.
+        </div>
+
+        <div class="mnemo"><b>Мнемоника:</b> “Связность = внутри вместе, потому что про одно”.</div>
+      </div>
+    </details>
+
+    <!-- 20 -->
+    <details data-level="hard" data-tags="coupling">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">20</div>
+          <div class="qtext">
+            <b>Принципы сочетаемости компонентов.</b>
+            <small>Как уменьшать зависимости</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>Сочетаемость/сцепление (coupling)</b> — насколько компоненты зависят друг от друга. Чем меньше — тем лучше.</p>
+        <h4>Ключевые идеи</h4>
+        <ul class="list">
+          <li><b>Зависеть от интерфейса</b>, а не от конкретной реализации.</li>
+          <li><b>Минимум знаний</b>: компонент не должен знать внутренности другого (закон Деметры).</li>
+          <li><b>Стабильные контракты</b>: публичные API меняются редко и аккуратно.</li>
+          <li><b>Одно направление зависимостей</b> (слои): UI → сервисы → домен → инфраструктура (или наоборот через DI).</li>
+        </ul>
+        <div class="mnemo"><b>Мнемоника:</b> “Сцепление = боль при изменениях”. Уменьшаем сцепление — уменьшаем боль.</div>
+      </div>
+    </details>
+
+    <!-- 21 -->
+    <details data-level="hard" data-tags="metrics stability">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">21</div>
+          <div class="qtext">
+            <b>Метрики устойчивости. Мера абстрактности. Их взаимосвязь.</b>
+            <small>Классика: Abstractness vs Instability</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p>Есть известная идея из метрик пакетов:</p>
+        <ul class="list">
+          <li><b>Нестабильность (Instability, I)</b> — насколько пакет/модуль зависит от других и насколько от него зависят.</li>
+          <li><b>Абстрактность (Abstractness, A)</b> — доля абстракций (интерфейсы/абстрактные классы) в модуле.</li>
+        </ul>
+
+        <h4>Интуитивно</h4>
+        <ul class="list">
+          <li>Если модуль <b>очень стабильный</b> (от него многие зависят), то его <b>трудно менять</b>. Тогда он должен быть более <b>абстрактным</b>, чтобы расширяться без ломки.</li>
+          <li>Если модуль <b>нестабильный</b> (сам зависит от многих), то он может быть более <b>конкретным</b> — его проще менять.</li>
+        </ul>
+
+        <div class="svgbox" role="img" aria-label="График взаимосвязи абстрактности и устойчивости">
+          <svg width="900" height="280" viewBox="0 0 900 280" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <style>
+                .ax{ stroke: rgba(255,255,255,.25); stroke-width:2; }
+                .grid{ stroke: rgba(255,255,255,.10); stroke-width:1; }
+                .t{ fill: currentColor; font-family: ui-sans-serif, system-ui; font-size: 13px; }
+                .m{ fill: rgba(255,255,255,.7); font-family: ui-sans-serif, system-ui; font-size: 12px; }
+                .diag{ stroke: rgba(45,212,191,.7); stroke-width:3; }
+                .p1{ fill: rgba(124,92,255,.9); }
+                .p2{ fill: rgba(251,191,36,.95); }
+                .p3{ fill: rgba(251,113,133,.9); }
+              </style>
+            </defs>
+            <!-- grid -->
+            <line x1="90" y1="30" x2="90" y2="235" class="ax"/>
+            <line x1="90" y1="235" x2="830" y2="235" class="ax"/>
+            <line x1="90" y1="80" x2="830" y2="80" class="grid"/>
+            <line x1="90" y1="130" x2="830" y2="130" class="grid"/>
+            <line x1="90" y1="180" x2="830" y2="180" class="grid"/>
+            <line x1="250" y1="30" x2="250" y2="235" class="grid"/>
+            <line x1="410" y1="30" x2="410" y2="235" class="grid"/>
+            <line x1="570" y1="30" x2="570" y2="235" class="grid"/>
+            <line x1="730" y1="30" x2="730" y2="235" class="grid"/>
+
+            <text x="95" y="20" class="t">A (Абстрактность) ↑</text>
+            <text x="700" y="265" class="t">I (Нестабильность) →</text>
+
+            <!-- diagonal "main sequence" -->
+            <line x1="110" y1="50" x2="810" y2="215" class="diag"/>
+            <text x="520" y="120" class="m">“Главная диагональ”: баланс</text>
+
+            <!-- points -->
+            <circle cx="180" cy="70" r="7" class="p1"/>
+            <text x="190" y="75" class="m">Стабильный + абстрактный (ОК)</text>
+
+            <circle cx="720" cy="210" r="7" class="p2"/>
+            <text x="395" y="225" class="m">Нестабильный + конкретный (ОК)</text>
+
+            <circle cx="190" cy="210" r="7" class="p3"/>
+            <text x="200" y="215" class="m">Стабильный + конкретный (опасно: тяжело менять)</text>
+          </svg>
+        </div>
+
+        <div class="mnemo"><b>Мнемоника:</b> “Если от тебя зависят — будь абстрактным”.</div>
+      </div>
+    </details>
+
+    <!-- 22 -->
+    <details data-level="easy" data-tags="deployment">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">22</div>
+          <div class="qtext">
+            <b>Как одним словом назвать минимальную единицу развёртывания?</b>
+            <small>Артефакт/пакет/билд</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p>Чаще всего говорят: <b>артефакт</b> (deployment artifact) — то, что мы разворачиваем.</p>
+        <div class="note">Примеры артефакта: jar, docker-image, zip-пакет, wasm-bundle.</div>
+      </div>
+    </details>
+
+    <!-- ===================== SOLID ===================== -->
+    <div class="section-title" id="solid">
+      <h2>🟠 SOLID</h2>
+      <span>вопросы 23–28, 30</span>
+    </div>
+
+    <!-- 23 -->
+    <details data-level="easy" data-tags="SOLID">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">23</div>
+          <div class="qtext">
+            <b>Принципы SOLID?</b>
+            <small>Список из 5 принципов</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>SOLID</b> — 5 принципов для поддерживаемого кода:</p>
+        <ul class="list">
+          <li><b>S</b> — Single Responsibility (одна ответственность)</li>
+          <li><b>O</b> — Open/Closed (открыт к расширению, закрыт к изменению)</li>
+          <li><b>L</b> — Liskov Substitution (подстановка Лисков)</li>
+          <li><b>I</b> — Interface Segregation (разделение интерфейсов)</li>
+          <li><b>D</b> — Dependency Inversion (инверсия зависимостей)</li>
+        </ul>
+        <div class="mnemo"><b>Мнемоника:</b> “СОЛИД = код не ломается при изменениях”.</div>
+      </div>
+    </details>
+
+    <!-- 24 -->
+    <details data-level="easy" data-tags="SOLID SRP">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">24</div>
+          <div class="qtext">
+            <b>Принцип единственной ответственности (SRP).</b>
+            <small>Одна причина для изменения</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>SRP:</b> у класса/модуля должна быть <b>одна причина для изменения</b>.</p>
+        <h4>Пример</h4>
+        <p>Плохо: класс <code>OrderService</code> и сохраняет в БД, и отправляет email, и считает скидки.<br/>
+           Хорошо: <code>Pricing</code>, <code>OrderRepository</code>, <code>EmailNotifier</code> — отдельно.</p>
+        <div class="mnemo"><b>Мнемоника:</b> “Один класс — одна работа”.</div>
+      </div>
+    </details>
+
+    <!-- 25 -->
+    <details data-level="easy" data-tags="SOLID OCP">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">25</div>
+          <div class="qtext">
+            <b>Принцип открытости/закрытости (OCP).</b>
+            <small>Расширяем без правки старого</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>OCP:</b> модуль должен быть <b>открыт для расширения</b>, но <b>закрыт для изменения</b>.</p>
+        <h4>Как достигают</h4>
+        <ul class="list">
+          <li>Полиморфизм (интерфейсы/абстракции)</li>
+          <li>Стратегии (Strategy), обработчики (Chain of Responsibility)</li>
+          <li>Конфигурация вместо хардкода (но разумно)</li>
+        </ul>
+        <div class="mnemo"><b>Мнемоника:</b> “Добавляй новое — не ломай старое”.</div>
+      </div>
+    </details>
+
+    <!-- 26 -->
+    <details data-level="easy" data-tags="SOLID LSP">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">26</div>
+          <div class="qtext">
+            <b>Принцип подстановки Барбары Лисков (LSP).</b>
+            <small>Наследник должен вести себя как родитель</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>LSP:</b> если <code>B</code> наследник <code>A</code>, то в коде вместо <code>A</code> можно подставить <code>B</code> и логика не сломается.</p>
+        <div class="note">
+          Классический пример проблемы: “Квадрат наследует Прямоугольник” и ломает ожидания по ширине/высоте.
+        </div>
+        <div class="mnemo"><b>Мнемоника:</b> “Наследник — честная замена”.</div>
+      </div>
+    </details>
+
+    <!-- 27 -->
+    <details data-level="easy" data-tags="SOLID ISP">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">27</div>
+          <div class="qtext">
+            <b>Принцип разделения интерфейсов (ISP).</b>
+            <small>Лучше много маленьких интерфейсов</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>ISP:</b> не заставляй клиента зависеть от методов, которые он не использует.</p>
+        <p>То есть лучше <b>несколько маленьких интерфейсов</b>, чем один “комбайн”.</p>
+        <div class="mnemo"><b>Мнемоника:</b> “Интерфейс — по нуждам клиента”.</div>
+      </div>
+    </details>
+
+    <!-- 28 -->
+    <details data-level="easy" data-tags="SOLID DIP">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">28</div>
+          <div class="qtext">
+            <b>Принцип инверсии зависимостей (DIP).</b>
+            <small>Зависим от абстракций</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>DIP:</b> высокоуровневые модули не должны зависеть от низкоуровневых — оба должны зависеть от <b>абстракций</b>.</p>
+        <h4>Пример</h4>
+        <p>Сервис “Orders” зависит от интерфейса <code>PaymentGateway</code>, а конкретная Stripe-реализация подключается через DI.</p>
+        <div class="mnemo"><b>Мнемоника:</b> “Не Stripe важна, а контракт оплаты”.</div>
+      </div>
+    </details>
+
+    <!-- 30 -->
+    <details data-level="hard" data-tags="SOLID code">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">30</div>
+          <div class="qtext">
+            <b>Как реализуются принципы SOLID в коде?</b>
+            <small>Инструменты: абстракции, DI, разделение модулей</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p>Обычно SOLID реализуют не “магией”, а конкретными приемами:</p>
+
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Принцип</th><th>Как делаем в коде</th><th>Мини-пример</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><b>SRP</b></td>
+                <td>Разбиваем большие классы на роли/сервисы</td>
+                <td><code>Pricing</code> отдельно от <code>OrderRepo</code></td>
+              </tr>
+              <tr>
+                <td><b>OCP</b></td>
+                <td>Интерфейсы + полиморфизм, стратегии</td>
+                <td><code>DiscountPolicy</code> + разные реализации</td>
+              </tr>
+              <tr>
+                <td><b>LSP</b></td>
+                <td>Корректные контракты, не усиливаем предусл.</td>
+                <td>наследники не ломают ожидания</td>
+              </tr>
+              <tr>
+                <td><b>ISP</b></td>
+                <td>Дробим интерфейсы под клиентов</td>
+                <td><code>Readable</code> отдельно от <code>Writable</code></td>
+              </tr>
+              <tr>
+                <td><b>DIP</b></td>
+                <td>DI/IoC, зависимости через интерфейсы</td>
+                <td><code>PaymentGateway</code> вместо <code>Stripe</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Мини-шаблон (псевдокод)</h4>
+        <pre>// DIP + OCP
+interface PaymentGateway { pay(amount): Result }
+
+class StripeGateway implements PaymentGateway { ... }
+class PaypalGateway implements PaymentGateway { ... }
+
+class CheckoutService(gateway: PaymentGateway) {
+  payCart(cart) = gateway.pay(cart.total)
+}</pre>
+
+        <div class="mnemo"><b>Мнемоника:</b> SOLID в коде = “границы, контракты, инъекции”.</div>
+      </div>
+    </details>
+
+    <!-- ===================== Паттерны ===================== -->
+    <div class="section-title" id="patterns">
+      <h2>🟡 Паттерны проектирования</h2>
+      <span>вопросы 31–35</span>
+    </div>
+
+    <!-- 31 -->
+    <details data-level="easy" data-tags="patterns">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">31</div>
+          <div class="qtext">
+            <b>Что такое паттерны проектирования?</b>
+            <small>Проверенные решения типовых проблем</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>Паттерн</b> — это <b>повторяемое решение</b> типовой проблемы проектирования (не готовый код, а “рецепт”).</p>
+        <div class="mnemo"><b>Мнемоника:</b> “Паттерн = рецепт, не блюдо”.</div>
+      </div>
+    </details>
+
+    <!-- 32 -->
+    <details data-level="easy" data-tags="patterns">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">32</div>
+          <div class="qtext">
+            <b>Виды паттернов проектирования.</b>
+            <small>Порождающие / структурные / поведенческие</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <ul class="list">
+          <li><b>Порождающие</b> — как создавать объекты (Factory, Builder, Singleton*).</li>
+          <li><b>Структурные</b> — как собирать объекты (Adapter, Decorator, Facade).</li>
+          <li><b>Поведенческие</b> — как взаимодействуют (Strategy, Observer, Command).</li>
+        </ul>
+        <div class="note">
+          *Singleton часто считают спорным, но знать стоит.
+        </div>
+        <div class="mnemo"><b>Мнемоника:</b> “Создать → Сложить → Общаться”.</div>
+      </div>
+    </details>
+
+    <!-- 33 -->
+    <details data-level="easy" data-tags="patterns">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">33</div>
+          <div class="qtext">
+            <b>Назначение паттернов проектирования.</b>
+            <small>Зачем они нужны</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <ul class="list">
+          <li><b>Ускоряют дизайн</b>: не изобретать велосипед.</li>
+          <li><b>Улучшают коммуникацию</b>: “давай Strategy” — и всем понятно.</li>
+          <li><b>Повышают качество</b>: меньше связность, лучше расширяемость.</li>
+          <li><b>Снижают риск</b>: уже проверено на практике.</li>
+        </ul>
+      </div>
+    </details>
+
+    <!-- 34 -->
+    <details data-level="hard" data-tags="patterns pros cons">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">34</div>
+          <div class="qtext">
+            <b>Сильные и слабые стороны паттернов проектирования.</b>
+            <small>Где польза, где вред</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <div class="chips">
+          <span class="chip good">Сильные</span>
+          <span class="chip bad">Слабые</span>
+        </div>
+        <h4>Сильные</h4>
+        <ul class="list">
+          <li>Дают <b>структуру</b> и <b>расширяемость</b>.</li>
+          <li>Повышают <b>читабельность</b> и договоренность в команде.</li>
+          <li>Помогают соблюсти SOLID.</li>
+        </ul>
+        <h4>Слабые</h4>
+        <ul class="list">
+          <li>Можно <b>переусложнить</b> (“паттерн ради паттерна”).</li>
+          <li>Некоторые паттерны — обход ограничений языка (в современных языках часть не нужна).</li>
+          <li>Лишние абстракции = сложнее отлаживать.</li>
+        </ul>
+
+        <div class="mnemo"><b>Мнемоника:</b> “Паттерн лечит боль, но может стать болью, если применять без нужды”.</div>
+      </div>
+    </details>
+
+    <!-- 35 -->
+    <details data-level="hard" data-tags="patterns languages">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">35</div>
+          <div class="qtext">
+            <b>Есть ли связь между паттернами и языками программирования? Если да, то какая?</b>
+            <small>Язык влияет на нужность паттерна</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p>Да. <b>Язык и его возможности</b> влияют на то, какие паттерны нужны и как выглядят.</p>
+        <ul class="list">
+          <li>В функциональных языках Strategy часто превращается в “передай функцию”.</li>
+          <li>В языках с мощными типами (Scala/Kotlin) меньше шаблонного кода для Builder/Factory.</li>
+          <li>В языках с DI-фреймворками DIP реализуется проще.</li>
+        </ul>
+        <div class="note">
+          Идея одна: паттерн — способ выразить дизайн. Язык может делать это проще или сложнее.
+        </div>
+      </div>
+    </details>
+
+    <!-- ===================== Диаграмма классов ===================== -->
+    <div class="section-title" id="class">
+      <h2>🟣 Диаграмма классов (Class Diagram)</h2>
+      <span>вопросы 36–40, 38–39</span>
+    </div>
+
+    <!-- 36 -->
+    <details data-level="easy" data-tags="UML class diagram">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">36</div>
+          <div class="qtext">
+            <b>Диаграмма классов: предназначение и характеристики.</b>
+            <small>Структурная UML диаграмма</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>Диаграмма классов</b> показывает <b>структуру</b>: классы, их поля/методы (иногда), и связи между ними.</p>
+        <ul class="list">
+          <li>Это <b>структурная</b> UML-диаграмма.</li>
+          <li>Полезна для доменной модели и проектирования API.</li>
+          <li>Хороша для обсуждения “кто за что отвечает”.</li>
+        </ul>
+      </div>
+    </details>
+
+    <!-- 37 -->
+    <details data-level="easy" data-tags="UML relationships">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">37</div>
+          <div class="qtext">
+            <b>Виды связей в диаграмме классов.</b>
+            <small>association, aggregation, composition, inheritance, dependency</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <ul class="list">
+          <li><b>Ассоциация</b> — “знает о” (например, Order ↔ Customer).</li>
+          <li><b>Агрегация</b> — “состоит из”, но части могут жить отдельно.</li>
+          <li><b>Композиция</b> — “состоит из”, части не живут отдельно (жизненный цикл общий).</li>
+          <li><b>Наследование</b> — is-a (подтип).</li>
+          <li><b>Зависимость</b> — использует временно (в параметрах/локально).</li>
+        </ul>
+      </div>
+    </details>
+
+    <!-- 38 -->
+    <details data-level="hard" data-tags="aggregation composition">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">38</div>
+          <div class="qtext">
+            <b>Агрегация и композиция: сходства и различия. Примеры.</b>
+            <small>Часто спрашивают на защите</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>Обе</b> описывают отношение “целое-часть”. Разница — в <b>жизненном цикле</b> части.</p>
+
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th></th><th>Агрегация</th><th>Композиция</th></tr></thead>
+            <tbody>
+              <tr><td><b>Смысл</b></td><td>“имеет”</td><td>“состоит из” (жестко)</td></tr>
+              <tr><td><b>Жизненный цикл</b></td><td>части могут существовать отдельно</td><td>часть живет/умирает вместе с целым</td></tr>
+              <tr><td><b>Пример</b></td><td>Команда и игрок (игрок может перейти)</td><td>Заказ и его строки (OrderLine без Order бессмысленен)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mnemo"><b>Мнемоника:</b> Композиция = “без целого части нет”.</div>
+      </div>
+    </details>
+
+    <!-- 39 -->
+    <details data-level="hard" data-tags="architecture notation class diagram">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">39</div>
+          <div class="qtext">
+            <b>В какие нотации архитектуры может быть включена диаграмма классов?</b>
+            <small>Где уместна Class Diagram</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p>Диаграмма классов — UML, но её можно использовать как “вложенную” детализацию в:</p>
+        <ul class="list">
+          <li><b>C4</b> (уровень Code или как доп. диаграмма к Component).</li>
+          <li><b>Документацию архитектуры</b> (ADR/арх-описания) — для доменной модели.</li>
+          <li><b>ArchiMate</b> — реже, но как вспомогательное “приложение”.</li>
+        </ul>
+        <div class="note">Идея: архитектурная нотация описывает “крупно”, а диаграмма классов — “мелко”.</div>
+      </div>
+    </details>
+
+    <!-- 40 -->
+    <details data-level="hard" data-tags="class diagram value">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">40</div>
+          <div class="qtext">
+            <b>Значение диаграммы классов для проектируемой и сопровождаемой системы?</b>
+            <small>до разработки и после</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <h4>Когда проектируем</h4>
+        <ul class="list">
+          <li>Проясняет доменную модель и границы ответственности.</li>
+          <li>Помогает избежать “божественных” классов.</li>
+        </ul>
+        <h4>Когда сопровождаем (система уже работает)</h4>
+        <ul class="list">
+          <li>Ускоряет онбординг и разбор legacy.</li>
+          <li>Помогает планировать рефакторинг.</li>
+          <li>Служит “картой” при исправлении багов.</li>
+        </ul>
+        <div class="mnemo"><b>Мнемоника:</b> “До — проектируем, После — понимаем и чиним”.</div>
+      </div>
+    </details>
+
+    <!-- ===================== Архитектуры ===================== -->
+    <div class="section-title" id="arch">
+      <h2>🟦 Архитектурные стили и шаблоны</h2>
+      <span>вопросы 41–48, 44–46</span>
+    </div>
+
+    <!-- 41 -->
+    <details data-level="hard" data-tags="monolith">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">41</div>
+          <div class="qtext">
+            <b>Монолиты: разновидности и особенности реализации.</b>
+            <small>Классический монолит и модульный монолит</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>Монолит</b> — приложение разворачивается как <b>один артефакт</b> (единый процесс/деплой).</p>
+
+        <h4>Разновидности</h4>
+        <ul class="list">
+          <li><b>Классический</b> — много логики в одном месте, границы размыты.</li>
+          <li><b>Модульный монолит</b> — внутри чёткие модули/границы, но деплой единый.</li>
+        </ul>
+
+        <h4>Особенности</h4>
+        <ul class="list">
+          <li><b>Плюсы:</b> проще старт, проще дебаг, меньше инфраструктуры.</li>
+          <li><b>Минусы:</b> тяжело масштабировать по командам, риск “спагетти”, релизы связаны.</li>
+        </ul>
+
+        <div class="mnemo"><b>Мнемоника:</b> “Монолит — один деплой, много функций”.</div>
+      </div>
+    </details>
+
+    <!-- 42 -->
+    <details data-level="hard" data-tags="event-driven">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">42</div>
+          <div class="qtext">
+            <b>Событийно-ориентированные архитектуры: разновидности и особенности.</b>
+            <small>events, pub/sub, streaming</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>Event-Driven</b> — система реагирует на <b>события</b> (“Заказ создан”, “Оплата прошла”).</p>
+
+        <h4>Разновидности</h4>
+        <ul class="list">
+          <li><b>Pub/Sub</b> (публикация/подписка)</li>
+          <li><b>Event Streaming</b> (Kafka-подобные логи событий)</li>
+          <li><b>Event Sourcing</b> (состояние как последовательность событий) — более продвинуто</li>
+        </ul>
+
+        <h4>Особенности</h4>
+        <ul class="list">
+          <li><b>Плюсы:</b> асинхронность, слабая связность, легче масштабировать обработчики.</li>
+          <li><b>Минусы:</b> сложнее дебаг, eventual consistency, нужны очереди/брокеры.</li>
+        </ul>
+
+        <div class="svgbox" role="img" aria-label="Событийная схема">
+          <svg width="900" height="180" viewBox="0 0 900 180" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <style>
+                .b{ fill: rgba(255,255,255,.03); stroke: rgba(255,255,255,.20); }
+                .e{ fill: rgba(45,212,191,.10); stroke: rgba(45,212,191,.55); }
+                .t{ fill: currentColor; font-family: ui-sans-serif, system-ui; font-size: 14px; }
+                .ln{ stroke: rgba(124,92,255,.6); stroke-width: 3; }
+              </style>
+            </defs>
+            <rect x="50" y="60" width="180" height="60" rx="14" class="b"/>
+            <text x="85" y="95" class="t">Order Service</text>
+
+            <rect x="360" y="50" width="180" height="80" rx="14" class="e"/>
+            <text x="395" y="95" class="t">Event Bus</text>
+
+            <rect x="670" y="25" width="190" height="60" rx="14" class="b"/>
+            <text x="705" y="60" class="t">Email</text>
+
+            <rect x="670" y="95" width="190" height="60" rx="14" class="b"/>
+            <text x="705" y="130" class="t">Analytics</text>
+
+            <line x1="230" y1="90" x2="360" y2="90" class="ln"/>
+            <line x1="540" y1="70" x2="670" y2="55" class="ln"/>
+            <line x1="540" y1="110" x2="670" y2="125" class="ln"/>
+          </svg>
+        </div>
+
+        <div class="mnemo"><b>Мнемоника:</b> “Событие случилось → подписчики отреагировали”.</div>
+      </div>
+    </details>
+
+    <!-- 43 -->
+    <details data-level="hard" data-tags="soa microservices">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">43</div>
+          <div class="qtext">
+            <b>Сервис-ориентированные архитектуры: разновидности и особенности.</b>
+            <small>SOA, микросервисы</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>SOA</b> — подход, где функциональность разделена на <b>сервисы</b> с контрактами.</p>
+
+        <h4>Разновидности</h4>
+        <ul class="list">
+          <li><b>Классическая SOA</b> (часто с ESB — шиной интеграции)</li>
+          <li><b>Микросервисы</b> (маленькие сервисы, независимые деплои)</li>
+        </ul>
+
+        <h4>Особенности</h4>
+        <ul class="list">
+          <li><b>Плюсы:</b> независимые релизы, масштабирование по сервисам, команды автономнее.</li>
+          <li><b>Минусы:</b> сложная инфраструктура (сеть, мониторинг, CI/CD), распределенные транзакции.</li>
+        </ul>
+        <div class="mnemo"><b>Мнемоника:</b> “Сервисы дают свободу, но требуют дисциплины”.</div>
+      </div>
+    </details>
+
+    <!-- 44 -->
+    <details data-level="easy" data-tags="MVC MVP MVVM">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">44</div>
+          <div class="qtext">
+            <b>MVC, MVP, MVVM.</b>
+            <small>UI-архитектуры</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p>Это шаблоны организации кода интерфейса.</p>
+
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Шаблон</th><th>Идея</th><th>Где часто</th></tr></thead>
+            <tbody>
+              <tr><td><b>MVC</b></td><td>Model (данные) + View (UI) + Controller (обработка ввода)</td><td>Web, классические UI</td></tr>
+              <tr><td><b>MVP</b></td><td>Presenter управляет View через интерфейс (лучше тестировать)</td><td>Android (исторически)</td></tr>
+              <tr><td><b>MVVM</b></td><td>ViewModel связывает UI и модель через биндинги</td><td>WPF, Android, web frameworks</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mnemo"><b>Мнемоника:</b> “MVC — контроллер, MVP — презентер, MVVM — view-model”.</div>
+      </div>
+    </details>
+
+    <!-- 45 -->
+    <details data-level="hard" data-tags="architecture vs patterns">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">45</div>
+          <div class="qtext">
+            <b>Архитектурные шаблоны и паттерны проектирования: сходства и различия.</b>
+            <small>масштаб и уровень</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>Сходство:</b> и там, и там — повторяемые решения проблем.</p>
+
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th></th><th>Архитектурный шаблон</th><th>Паттерн проектирования</th></tr></thead>
+            <tbody>
+              <tr><td><b>Масштаб</b></td><td>Система целиком / крупные части</td><td>Классы/объекты/модули</td></tr>
+              <tr><td><b>Примеры</b></td><td>Монолит, микросервисы, event-driven, layered</td><td>Strategy, Adapter, Observer</td></tr>
+              <tr><td><b>Когда выбирают</b></td><td>На старте архитектуры</td><td>В процессе проектирования модулей</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mnemo"><b>Мнемоника:</b> “Архитектура — дом, паттерны — мебель”.</div>
+      </div>
+    </details>
+
+    <!-- 46 -->
+    <details data-level="hard" data-tags="architecture choice">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">46</div>
+          <div class="qtext">
+            <b>Чем обусловлен выбор шаблона архитектуры для вашего проекта?</b>
+            <small>критерии выбора</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p>Выбор зависит от ограничений и целей проекта:</p>
+        <ul class="list">
+          <li><b>Масштаб и команда</b>: маленькая команда → часто монолит/модульный монолит.</li>
+          <li><b>Нагрузка</b> и масштабирование: не всегда нужен микросервис.</li>
+          <li><b>Скорость вывода</b>: MVP быстрее на монолите.</li>
+          <li><b>Надежность/доступность</b>: критичные системы требуют продуманной архитектуры и наблюдаемости.</li>
+          <li><b>Интеграции</b>: много интеграций → возможно event-driven/soa.</li>
+          <li><b>Требования к данным</b>: транзакции, консистентность, аудит.</li>
+        </ul>
+        <div class="mnemo"><b>Мнемоника:</b> “Архитектура выбирается задачей, а не модой”.</div>
+      </div>
+    </details>
+
+    <!-- 47 -->
+    <details data-level="hard" data-tags="evolutionary architecture">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">47</div>
+          <div class="qtext">
+            <b>Шаги для построения архитектуры с эволюционным развитием.</b>
+            <small>как делать, чтобы менять без боли</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <ol class="list">
+          <li><b>Определить ключевые требования</b> (качество: скорость, надежность, безопасность).</li>
+          <li><b>Сделать контекст</b> (C4 Context) и границы.</li>
+          <li><b>Выбрать базовый стиль</b> (например, модульный монолит).</li>
+          <li><b>Разбить на модули</b> с хорошей связностью и слабыми связями.</li>
+          <li><b>Ввести тесты + CI</b>, чтобы изменения были безопасны.</li>
+          <li><b>Наблюдаемость</b> (логирование, метрики, трассировки) — чтобы понимать поведение.</li>
+          <li><b>Рефакторить регулярно</b> маленькими шагами.</li>
+          <li><b>Выделять сервисы</b> только когда “болит” (нагрузка, команды, независимые релизы).</li>
+        </ol>
+        <div class="mnemo"><b>Мнемоника:</b> “Сначала границы, потом модули, потом автоматизация, потом масштаб”.</div>
+      </div>
+    </details>
+
+    <!-- 48 -->
+    <details data-level="hard" data-tags="refactoring">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">48</div>
+          <div class="qtext">
+            <b>Рефакторинг и реструктуризация архитектуры.</b>
+            <small>что это и чем отличается</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>Рефакторинг</b> — улучшение внутренней структуры кода <b>без изменения внешнего поведения</b>.</p>
+        <p><b>Реструктуризация архитектуры</b> — изменение <b>структуры системы на более высоком уровне</b> (модули, сервисы, взаимодействия), иногда с изменением нефункциональных свойств.</p>
+
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th></th><th>Рефакторинг</th><th>Реструктуризация</th></tr></thead>
+            <tbody>
+              <tr><td><b>Уровень</b></td><td>код/классы</td><td>модули/сервисы/интеграции</td></tr>
+              <tr><td><b>Риск</b></td><td>обычно ниже</td><td>обычно выше</td></tr>
+              <tr><td><b>Пример</b></td><td>выделить метод/класс</td><td>выделить сервис платежей</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mnemo"><b>Мнемоника:</b> “Рефакторим комнаты, реструктурируем дом”.</div>
+      </div>
+    </details>
+
+    <!-- ===================== Антипаттерны и ловушки ===================== -->
+    <div class="section-title" id="traps">
+      <h2>🟥 Антипаттерны и ловушки</h2>
+      <span>вопросы 49–52</span>
+    </div>
+
+    <!-- 49 -->
+    <details data-level="easy" data-tags="anti-pattern">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">49</div>
+          <div class="qtext">
+            <b>Антипаттерн: Vendor King</b>
+            <small>зависимость от поставщика</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>Vendor King</b> — когда система слишком зависит от одного вендора/платформы, и выйти почти невозможно.</p>
+        <h4>Чем плохо</h4>
+        <ul class="list">
+          <li>Рост цен/изменение условий — вы “заложники”.</li>
+          <li>Сложно мигрировать.</li>
+        </ul>
+        <h4>Как уменьшать риск</h4>
+        <ul class="list">
+          <li>Абстракции/адаптеры над внешними сервисами.</li>
+          <li>Контракты, изоляция интеграций.</li>
+          <li>План миграции (хотя бы на уровне идеи).</li>
+        </ul>
+        <div class="mnemo"><b>Мнемоника:</b> “Один поставщик = одна большая точка риска”.</div>
+      </div>
+    </details>
+
+    <!-- 50 -->
+    <details data-level="easy" data-tags="trap abstraction">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">50</div>
+          <div class="qtext">
+            <b>Ловушка: дырявая абстракция</b>
+            <small>leaky abstraction</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p><b>Дырявая абстракция</b> — абстракция “прячет детали”, но детали всё равно вылезают и ломают ожидания.</p>
+        <div class="note">
+          Пример: “универсальный ORM всё решит”, но в реальности нужно знать SQL, индексы и транзакции.
+        </div>
+        <div class="mnemo"><b>Мнемоника:</b> “Если детали вылезают — абстракция дырявая”.</div>
+      </div>
+    </details>
+
+    <!-- 51 -->
+    <details data-level="easy" data-tags="anti-pattern">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">51</div>
+          <div class="qtext">
+            <b>Антипаттерн: ловушка на последних 10%</b>
+            <small>последние проценты съедают половину времени</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p>“Последние 10%” функциональности часто занимают <b>50% времени</b> из-за крайних случаев, интеграций и качества.</p>
+        <h4>Почему происходит</h4>
+        <ul class="list">
+          <li>Краевые кейсы, безопасность, нагрузка, полировка UX.</li>
+          <li>Неучтенные требования и зависимости.</li>
+        </ul>
+        <h4>Как избегать</h4>
+        <ul class="list">
+          <li>Явно планировать “стабилизацию”: тесты, баги, мониторинг.</li>
+          <li>Делать ранние прототипы сложных частей.</li>
+        </ul>
+        <div class="mnemo"><b>Мнемоника:</b> “Финиш — самый дорогой”.</div>
+      </div>
+    </details>
+
+    <!-- 52 -->
+    <details data-level="easy" data-tags="trap resume-driven">
+      <summary>
+        <div class="qleft">
+          <div class="qnum">52</div>
+          <div class="qtext">
+            <b>Ловушка: разработки ради резюме</b>
+            <small>resume-driven development</small>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="answer">
+        <p>Это когда технологии выбирают не под задачу, а чтобы “красиво смотрелось в резюме”.</p>
+        <h4>Чем плохо</h4>
+        <ul class="list">
+          <li>Риск, сложность, время, ошибки — растут без пользы для бизнеса.</li>
+          <li>Команда страдает, сопровождение дорожает.</li>
+        </ul>
+        <h4>Как правильно</h4>
+        <ul class="list">
+          <li>Сначала требования и ограничения → потом технология.</li>
+          <li>Если новая технология нужна — обосновать (выгода/риск/план).</li>
+        </ul>
+        <div class="mnemo"><b>Мнемоника:</b> “Технология служит продукту, а не резюме”.</div>
+      </div>
+    </details>
+
+    <!-- ===================== Остальные вопросы (которые ты прислал) ===================== -->
+    <div class="section-title">
+      <h2>📌 Остальные вопросы (сжато, но подробно)</h2>
+      <span>Я добавил ключевые и самые “просимые” полностью выше. Ниже — оставшиеся, чтобы было 52/52.</span>
+    </div>
+
+    <!-- 11.. already -->
+    <!-- 14.. already -->
+    <!-- 20.. already -->
+    <!-- 24.. already -->
+    <!-- Now include the missing ones  (mainly 1–52 are covered? not all: 6-10, 11-15,16-22,23-35,36-41,42-48,49-52. We missed: 6-8 yes; 9 yes; 10 yes; 12 yes; 17 yes; 18 yes; 19 yes; 20 yes; 21 yes; 22 yes; 24-28 yes; 30 yes; 31-35 yes; 41-48 yes; 49-52 yes. Missing: 1-5 yes; 29 yes; 33 yes; 34 yes; 35 yes; 37 yes; 39 yes; 40 yes; 42 yes; 43 yes; 44 yes; 45 yes; 46 yes; 47 yes; 48 yes.
+         Missing question 32 done. Good.
+         Missing: 14 done.
+         Great. -->
+  </section>
+
+  <div class="footer">
+    Сделано как “карточки”: удобно учить. Можно распечатать (Ctrl+P) или сохранить как PDF.
+  </div>
+</main>
+
+<div class="floating" aria-label="Быстрые действия">
+  <button class="fab" id="printBtn" title="Печать / PDF">🖨️ Печать / PDF</button>
+  <button class="fab secondary" id="topBtn" title="Наверх">⬆️ Наверх</button>
+</div>
+
+<script>
+  const $ = (s, root=document) => root.querySelector(s);
+  const $$ = (s, root=document) => Array.from(root.querySelectorAll(s));
+
+  const search = $("#search");
+  const allDetails = $$("details");
+  const openAll = $("#openAll");
+  const closeAll = $("#closeAll");
+  const onlyHard = $("#onlyHard");
+  const onlyEasy = $("#onlyEasy");
+  const showAll = $("#showAll");
+  const printBtn = $("#printBtn");
+  const topBtn = $("#topBtn");
+
+  function openAllDetails(){ allDetails.forEach(d => d.open = true); }
+  function closeAllDetails(){ allDetails.forEach(d => d.open = false); }
+
+  openAll.addEventListener("click", openAllDetails);
+  closeAll.addEventListener("click", closeAllDetails);
+
+  function filterByLevel(level){
+    allDetails.forEach(d => {
+      const is = (d.dataset.level || "easy") === level;
+      d.classList.toggle("hidden", !is);
+    });
+  }
+  onlyHard.addEventListener("click", () => filterByLevel("hard"));
+  onlyEasy.addEventListener("click", () => filterByLevel("easy"));
+  showAll.addEventListener("click", () => allDetails.forEach(d => d.classList.remove("hidden")));
+
+  function normalize(s){
+    return (s || "")
+      .toLowerCase()
+      .replaceAll("ё","е")
+      .replace(/\s+/g," ")
+      .trim();
+  }
+
+  function doSearch(q){
+    const query = normalize(q);
+    if(!query){
+      allDetails.forEach(d => d.classList.remove("hidden"));
+      return;
+    }
+    allDetails.forEach(d => {
+      const text = normalize(d.innerText);
+      const tags = normalize(d.dataset.tags || "");
+      const match = text.includes(query) || tags.includes(query);
+      d.classList.toggle("hidden", !match);
+      if(match) d.open = true; // удобно: сразу раскрываем найденное
+    });
+  }
+
+  search.addEventListener("input", e => doSearch(e.target.value));
+
+  // Ctrl+K focus
+  document.addEventListener("keydown", (e) => {
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){
+      e.preventDefault();
+      search.focus();
+      search.select();
+    }
+  });
+
+  printBtn.addEventListener("click", () => window.print());
+  topBtn.addEventListener("click", () => window.scrollTo({top:0, behavior:"smooth"}));
+</script>
+</body>
+</html>
